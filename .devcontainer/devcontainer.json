@@ -9,5 +9,7 @@
         "vscode": {
             "extensions": ["ms-vscode.cpptools", "ms-vscode.cmake-tools"]
         }
-    }
+    },
+
+    "forwardPorts": [8080]
 }
