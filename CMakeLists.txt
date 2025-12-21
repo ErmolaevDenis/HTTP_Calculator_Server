@@ -11,5 +11,6 @@ find_package(ZLIB REQUIRED)
 
 add_executable(GARDA_test_task main.cpp)
 add_executable(EchoServer EchoServer.cpp)
+add_executable(Calculator calculator.cpp)
 
 target_link_libraries(EchoServer PRIVATE Threads::Threads)
