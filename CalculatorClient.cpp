@@ -48,24 +48,20 @@ int main(int argc, char* argv[]) {
     if (res) {
         if (res->status == 200) {
             auto j_res = json::parse(res->body);
-            
             if (j_res.contains("res")) {
-                if (j_res["res"].is_number()) {
-                    std::cout << j_res["res"] << std::endl;
-                } else {
-                    std::cout << j_res["res"].get<std::string>() << std::endl;
-                }
-            } else if (j_res.contains("error")) {
-                std::cerr << "Error: " << j_res["error"] << std::endl;
+                if (j_res["res"].is_number()) std::cout << j_res["res"] << std::endl;
+                else std::cout << j_res["res"].get<std::string>() << std::endl;
+            } 
+            else if (j_res.contains("err")) { // Изменено на "err"
+                std::cerr << "error: " << j_res["err"].get<std::string>() << std::endl;
             }
         } else {
-            std::cerr << "Server returned status: " << res->status << std::endl;
-        }
-    } else {
         auto err = res.error();
         std::cerr << "HTTP Error: " << httplib::to_string(err) << std::endl;
         std::cerr << "Make sure the server is running!" << std::endl;
+        }
     }
+
 
     return 0;
 }
