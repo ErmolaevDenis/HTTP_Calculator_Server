@@ -23,7 +23,7 @@
    mkdir -p build_linux && cd build_linux
    cmake ..
    make
-   ./CalcServer
+   ./CalculatorServer
    ```
 
 ## 🔌 Использование (Примеры запросов)
