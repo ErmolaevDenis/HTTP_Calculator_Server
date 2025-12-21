@@ -1,64 +1,51 @@
-# GARDA Test Task
+# HTTP Calculator Server (C++)
 
-Этот проект настроен для разработки в изолированном Docker-контейнере. Это гарантирует идентичность среды сборки (Ubuntu 22.04, GCC, CMake) независимо от операционной системы хоста.
+Микросервис на C++, который принимает математические выражения через HTTP POST запросы, вычисляет их и возвращает результат в формате JSON. Проект настроен для работы в изолированном Docker-контейнере.
+
+## 🚀 Особенности
+- Поддержка арифметических операций: `+`, `-`, `*`, `/`.
+- Поддержка приоритетов (скобки `()`).
+- JSON API (команды `echo` и `exp`).
+- Полная изоляция среды разработки через Docker.
 
 ## 🛠 Требования
+1. **Docker Desktop** (с движком WSL 2).
+2. **Visual Studio Code** + расширение **Dev Containers**.
 
-Для запуска проекта вам понадобятся:
-1. **Docker Desktop** (с включенным движком WSL 2).
-2. **Visual Studio Code**.
-3. Расширение VS Code **Dev Containers**.
-
-## 🚀 Быстрый старт (VS Code - Рекомендуется)
+## 📦 Быстрый старт (VS Code Dev Containers)
 
 1. Откройте папку проекта в VS Code.
-2. Когда появится уведомление *"Folder contains a Dev Container configuration"*, нажмите **Reopen in Container**.
-   * *Или: Нажмите на синий квадрат в левом нижнем углу и выберите "Reopen in Container".*
-3. Дождитесь завершения сборки образа (при первом запуске это может занять пару минут).
-4. После подключения:
-   - В нижней статусной строке выберите **Kit** (например, `GCC 11.4.0`).
-   - Нажмите кнопку **Build** для компиляции.
-   - Нажмите кнопку **Run** (иконка Play) или **Debug** (иконка жука) для запуска.
+2. Нажмите на синий квадрат в левом нижнем углу и выберите **"Reopen in Container"**.
+3. Дождитесь сборки образа (установятся `GCC`, `CMake`, `OpenSSL`).
+4. При сборке контейнера должны скачаться необходимые библиотеки `httplib.h`, `json.hpp`
+5. Соберите проект:
+   ```bash-
+   mkdir -p build_linux && cd build_linux
+   cmake ..
+   make
+   ./CalcServer
+   ```
 
----
+## 🔌 Использование (Примеры запросов)
 
-## 💻 Ручной запуск через Docker CLI
+Сервер слушает порт `8080`. Для тестирования из Windows (PowerShell) используйте следующие команды:
 
-Если вы хотите собрать и запустить проект без использования VS Code:
-
-### 1. Сборка образа
-```bash
-docker build -t garda-test-app .
+### 1. Проверка команды Echo
+Использование переменной `$json` помогает избежать проблем с кавычками в PowerShell:
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/calculate -Method Post -ContentType "application/json" -Body '{"cmd": "echo"}'
 ```
+**Ожидаемый ответ:** `{"res":"echo"}`
 
-### 2. Запуск контейнера с пробросом папки
-```bash
-# Для PowerShell:
-docker run -it --rm -v "${PWD}:/app" garda-test-app
-
-# Внутри контейнера:
-mkdir -p build_linux && cd build_linux
-cmake ..
-make
-./GARDA_test_task
+### 2. Вычисление выражения
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/calculate -Method Post -ContentType "application/json" -Body '{"exp": "(2 + 3) * 4"}'
 ```
+**Ожидаемый ответ:** `{"res":20.0}`
 
----
-
-## 🔧 Работа с зависимостями
-
-Среда разработки описывается в `Dockerfile`. Если вам нужно установить дополнительные библиотеки:
-
-1. Отредактируйте `Dockerfile`, добавив нужные пакеты в команду `apt-get install`.
-2. В VS Code выполните команду: `Dev Containers: Rebuild Container`.
-3. Обновите ваш `CMakeLists.txt`, если это необходимо.
-
----
-
-## 📂 Структура проекта
-
-* `.devcontainer/` — конфигурация среды VS Code.
-* `Dockerfile` — определение системного окружения (ОС, компиляторы).
-* `CMakeLists.txt` — сценарий сборки проекта.
-* `main.cpp` — исходный код приложения.
-* `build_linux/` — (создается автоматически) артефакты сборки для Linux.
+## 🏗 Структура проекта
+- `CalculatorServer.cpp` — основной код сервера и логика вычислений.
+- `CMakeLists.txt` — конфигурация сборки проекта.
+- `Dockerfile` — описание Linux-окружения (Ubuntu 22.04).
+- `.devcontainer/` — настройки интеграции VS Code с Docker.
+- `httplib.h` / `json.hpp` — сторонние библиотеки (header-only).
